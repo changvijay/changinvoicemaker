@@ -122,9 +122,10 @@ export const registerAuthRoutes = (app) => {
   });
 };
 
-/** Blocks every /api route except the auth ones and the health check unless logged in. */
+/** Blocks every /api route except auth, the token-protected /public ones and the health check unless logged in. */
 export const requireAuth = (req, res, next) => {
-  if (req.path.startsWith("/auth/") || req.path === "/health") return next();
+  // /public/* is the phone signing page's API: it is authorised by a one-time token instead of a session.
+  if (req.path.startsWith("/auth/") || req.path.startsWith("/public/") || req.path === "/health") return next();
   if (currentUser(req)) return next();
   res.status(401).json({ success: false, message: "Please log in." });
 };

@@ -10,14 +10,24 @@ import Settings from "./pages/Settings";
 import Renewals from "./pages/Renewals";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
+import PhoneSign from "./pages/PhoneSign";
 import { AuthProvider } from "./lib/auth";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } },
 });
 
+// /sign/<token> is opened on a phone from a QR code and must work without logging in.
+const phoneSignToken = window.location.pathname.match(/^\/sign\/([A-Za-z0-9_-]+)\/?$/)?.[1];
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    {phoneSignToken ? (
+      <>
+        <Sonner position="top-center" richColors />
+        <PhoneSign token={phoneSignToken} />
+      </>
+    ) : (
     <TooltipProvider>
       <Sonner position="top-right" richColors />
       <AuthProvider fallback={<Login />}>
@@ -40,6 +50,7 @@ const App = () => (
       </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>
+    )}
   </QueryClientProvider>
 );
 

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { existsSync } from "fs";
+import { createHash, randomBytes } from "crypto";
 import { fileURLToPath, pathToFileURL } from "url";
 import { pool, query, withTransaction, migrate } from "./db.mjs";
 import { registerAuthRoutes, requireAuth } from "./auth.mjs";
@@ -715,6 +716,65 @@ app.post("/api/renewals/:id/reminded", handle(async (req, res) => {
 }));
 
 /** Everything that needs attention now: renewals inside their reminder window and invoices due soon or overdue. */
+// ---------- sign with phone ----------
+// The desktop asks for a one-time link and shows it as a QR code; the phone opens /sign/<token>, draws a
+// signature and posts it; the desktop polls until it arrives. Links work once and expire after 10 minutes.
+
+const SIGN_LINK_MINUTES = 10;
+const hashToken = (t) => createHash("sha256").update(String(t)).digest("hex");
+const validToken = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{32,64}$/.test(t);
+
+app.post("/api/sign-requests", handle(async (_req, res) => {
+  await query("DELETE FROM sign_requests WHERE expires_at < now() - interval '1 day'");
+  const token = randomBytes(24).toString("base64url");
+  const { rows } = await query(
+    `INSERT INTO sign_requests (token_hash, expires_at) VALUES ($1, now() + make_interval(mins => $2)) RETURNING expires_at`,
+    [hashToken(token), SIGN_LINK_MINUTES]
+  );
+  res.json({ success: true, token, expiresAt: rows[0].expires_at });
+}));
+
+// Desktop polling: returns the signature once, then the link is used up.
+app.get("/api/sign-requests/:token", handle(async (req, res) => {
+  if (!validToken(req.params.token)) return res.status(404).json({ success: false, message: "Not found." });
+  const { rows } = await query(
+    `UPDATE sign_requests SET status = 'collected' WHERE token_hash = $1 AND status = 'signed' RETURNING signature_url`,
+    [hashToken(req.params.token)]
+  );
+  if (rows[0]) return res.json({ success: true, status: "signed", signatureUrl: rows[0].signature_url });
+  const found = await query("SELECT status, expires_at < now() AS expired FROM sign_requests WHERE token_hash = $1", [hashToken(req.params.token)]);
+  const r = found.rows[0];
+  res.json({ success: true, status: !r ? "expired" : r.status === "collected" ? "collected" : r.expired ? "expired" : "pending" });
+}));
+
+// Phone: is this link still usable?
+app.get("/api/public/sign/:token", handle(async (req, res) => {
+  const bad = () => res.status(410).json({ success: false, message: "This signing link has expired or was already used. Scan a new QR code." });
+  if (!validToken(req.params.token)) return bad();
+  const { rows } = await query(
+    "SELECT expires_at FROM sign_requests WHERE token_hash = $1 AND status = 'pending' AND expires_at > now()",
+    [hashToken(req.params.token)]
+  );
+  if (!rows[0]) return bad();
+  const company = (await query("SELECT name FROM company_settings WHERE id = 1")).rows[0];
+  res.json({ success: true, expiresAt: rows[0].expires_at, companyName: company?.name || "" });
+}));
+
+// Phone: send the drawn signature (accepted once, only while the link is valid).
+app.post("/api/public/sign/:token", handle(async (req, res) => {
+  const signatureUrl = imageOrEmpty(req.body?.signatureUrl);
+  if (!validToken(req.params.token) || !signatureUrl.startsWith("data:image/png;base64,") || signatureUrl.length > 600_000) {
+    return res.status(400).json({ success: false, message: "Could not read the signature. Please try again." });
+  }
+  const { rowCount } = await query(
+    `UPDATE sign_requests SET status = 'signed', signature_url = $2
+     WHERE token_hash = $1 AND status = 'pending' AND expires_at > now()`,
+    [hashToken(req.params.token), signatureUrl]
+  );
+  if (!rowCount) return res.status(410).json({ success: false, message: "This signing link has expired or was already used. Scan a new QR code." });
+  res.json({ success: true });
+}));
+
 app.get("/api/reminders", handle(async (_req, res) => {
   const renewals = await query(
     `SELECT ${RENEWAL_COLUMNS} FROM renewals r

@@ -36,6 +36,15 @@ export const api = {
     request<{ user: { username: string } }>("/auth/login", json("POST", { username, password })).then((r) => r.user),
   logout: () => request("/auth/logout", json("POST")),
 
+  // Sign with phone (QR code handoff)
+  createSignRequest: () => request<{ token: string; expiresAt: string }>("/sign-requests", json("POST")),
+  signRequestStatus: (token: string) =>
+    request<{ status: "pending" | "signed" | "collected" | "expired"; signatureUrl?: string }>(`/sign-requests/${token}`),
+  publicSignInfo: (token: string) =>
+    request<{ expiresAt: string; companyName: string }>(`/public/sign/${token}`),
+  publicSubmitSignature: (token: string, signatureUrl: string) =>
+    request(`/public/sign/${token}`, json("POST", { signatureUrl })),
+
   stats: () => request<{ stats: DashboardStats }>("/stats").then((r) => r.stats),
 
   settings: () => request<{ settings: CompanySettings }>("/settings").then((r) => r.settings),

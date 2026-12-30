@@ -187,6 +187,16 @@ ALTER TABLE invoice_items ADD COLUMN IF NOT EXISTS renewal_id UUID REFERENCES re
 -- Signature and company stamp printed above the signatory line (small images stored as data URLs).
 ALTER TABLE company_settings ADD COLUMN IF NOT EXISTS signature_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE company_settings ADD COLUMN IF NOT EXISTS stamp_url TEXT NOT NULL DEFAULT '';
+
+-- "Sign with phone": one-time links (QR code) that let a phone send a drawn signature without logging in.
+-- Only a SHA-256 hash of the link's token is stored.
+CREATE TABLE IF NOT EXISTS sign_requests (
+  token_hash     TEXT PRIMARY KEY,
+  status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','signed','collected')),
+  signature_url  TEXT NOT NULL DEFAULT '',
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at     TIMESTAMPTZ NOT NULL
+);
 `;
 
 export const migrate = async () => {

@@ -81,6 +81,13 @@ Then redeploy. Check it with `https://<your-app>.vercel.app/api/health`.
 | `renewal_history`  | Each renewal: period covered, amount and linked invoice      |
 | `number_sequences` | Last used number per document type and financial year       |
 
+## Signature & stamp
+
+**Settings → Signature & stamp** puts your signature and company stamp above the signatory line on every invoice.
+Draw the signature with a mouse, upload a photo of it, or use **Phone**: a QR code appears, you scan it with
+your phone, sign with your finger and the signature shows up on the computer within a few seconds (then click
+**Save settings**). Each QR link works once and expires after 10 minutes; only a hash of its token is stored.
+
 ## Security
 
 The app opens on a login screen. If `APP_USERNAME` and `APP_PASSWORD` are set (in `.env` locally, or Vercel's
