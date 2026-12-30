@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
+import SignatureFields from "@/components/SignatureFields";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,12 +111,23 @@ const Settings = () => {
           {input("upiId", "UPI ID", { className: "font-mono" })}
         </Section>
 
+        <Section
+          title="Signature & stamp"
+          hint="Printed above the Authorised Signatory line on every invoice. Draw or upload your signature, add your stamp, then click Save settings."
+        >
+          <SignatureFields
+            signatureUrl={form.signatureUrl || ""}
+            stampUrl={form.stampUrl || ""}
+            onChange={(k, v) => set(k, v)}
+          />
+          {input("signatoryName", "Signatory name / title (printed under the line)", { placeholder: "e.g. Vijay Chang, Proprietor" }, 2)}
+        </Section>
+
         <Section title="Defaults" hint="Used when you start a new invoice or proforma.">
           {input("invoicePrefix", "Invoice number prefix", { className: "font-mono" })}
           {input("proformaPrefix", "Proforma number prefix", { className: "font-mono" })}
           {input("defaultTaxRate", "Default GST rate (%)", { type: "number", min: 0, max: 100 })}
           {input("defaultDueDays", "Payment due in (days)", { type: "number", min: 0 })}
-          {input("signatoryName", "Signatory name / title", {}, 2)}
           {area("defaultTerms", "Default terms & conditions", 4)}
         </Section>
       </div>

@@ -12,7 +12,7 @@ const DIST_DIR = path.join(__dirname, "..", "dist");
 const app = express();
 app.set("trust proxy", true);
 app.use(cors());
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "3mb" })); // settings can carry signature / stamp images
 
 // Login: /api/auth/* works without a session; everything else under /api needs one.
 registerAuthRoutes(app);
@@ -41,6 +41,13 @@ const num = (v, fallback = 0) => {
 };
 const str = (v) => (typeof v === "string" ? v.trim() : v == null ? "" : String(v));
 const CYCLES = ["monthly", "quarterly", "half_yearly", "yearly", "two_yearly"];
+/** An image for the invoice: a data URL (PNG/JPEG/WebP, at most ~1 MB) or an http(s) link; anything else is dropped. */
+const imageOrEmpty = (v) => {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 1_400_000) return s;
+  if (/^https?:\/\/\S+$/.test(s) && s.length <= 2000) return s;
+  return "";
+};
 const dateOrNull = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
 /** Same maths as src/lib/invoiceMath.ts — keep them in sync. */
@@ -90,7 +97,8 @@ const toSettings = (r) => ({
   bankAccountNumber: r.bank_account_number, bankIfsc: r.bank_ifsc, bankBranch: r.bank_branch,
   upiId: r.upi_id, invoicePrefix: r.invoice_prefix, proformaPrefix: r.proforma_prefix,
   defaultTaxRate: r.default_tax_rate, defaultDueDays: r.default_due_days,
-  defaultTerms: r.default_terms, signatoryName: r.signatory_name, updatedAt: r.updated_at,
+  defaultTerms: r.default_terms, signatoryName: r.signatory_name,
+  signatureUrl: r.signature_url || "", stampUrl: r.stamp_url || "", updatedAt: r.updated_at,
 });
 
 const toClient = (r) => ({
@@ -244,14 +252,14 @@ app.put("/api/settings", handle(async (req, res) => {
        state_code=$8, gstin=$9, pan=$10, logo_url=$11, bank_name=$12, bank_account_name=$13,
        bank_account_number=$14, bank_ifsc=$15, bank_branch=$16, upi_id=$17, invoice_prefix=$18,
        proforma_prefix=$19, default_tax_rate=$20, default_due_days=$21, default_terms=$22,
-       signatory_name=$23, updated_at=now()
+       signatory_name=$23, signature_url=$24, stamp_url=$25, updated_at=now()
      WHERE id = 1 RETURNING *`,
     [str(b.name) || "Chang IT Solutions", str(b.tagline), str(b.email), str(b.phone), str(b.website),
      str(b.address), str(b.state), str(b.stateCode), str(b.gstin).toUpperCase(), str(b.pan).toUpperCase(),
      str(b.logoUrl), str(b.bankName), str(b.bankAccountName), str(b.bankAccountNumber),
      str(b.bankIfsc).toUpperCase(), str(b.bankBranch), str(b.upiId), str(b.invoicePrefix) || "CIS-INV",
      str(b.proformaPrefix) || "CIS-PRO", num(b.defaultTaxRate, 18), Math.round(num(b.defaultDueDays, 15)),
-     str(b.defaultTerms), str(b.signatoryName)]
+     str(b.defaultTerms), str(b.signatoryName), imageOrEmpty(b.signatureUrl), imageOrEmpty(b.stampUrl)]
   );
   res.json({ success: true, settings: toSettings(rows[0]) });
 }));

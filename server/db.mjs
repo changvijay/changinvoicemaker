@@ -183,6 +183,10 @@ ALTER TABLE invoice_items ADD COLUMN IF NOT EXISTS renewal_cycle TEXT
   CHECK (renewal_cycle IN ('monthly','quarterly','half_yearly','yearly','two_yearly'));
 ALTER TABLE invoice_items ADD COLUMN IF NOT EXISTS next_renewal_date DATE;
 ALTER TABLE invoice_items ADD COLUMN IF NOT EXISTS renewal_id UUID REFERENCES renewals(id) ON DELETE SET NULL;
+
+-- Signature and company stamp printed above the signatory line (small images stored as data URLs).
+ALTER TABLE company_settings ADD COLUMN IF NOT EXISTS signature_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE company_settings ADD COLUMN IF NOT EXISTS stamp_url TEXT NOT NULL DEFAULT '';
 `;
 
 export const migrate = async () => {

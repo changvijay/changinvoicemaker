@@ -81,6 +81,10 @@ export interface CompanySettings {
   defaultDueDays: number;
   defaultTerms: string;
   signatoryName: string;
+  /** Signature image (data URL or link) printed above the signatory line. */
+  signatureUrl: string;
+  /** Company stamp / seal image printed next to the signature. */
+  stampUrl: string;
 }
 
 export interface DashboardStats {

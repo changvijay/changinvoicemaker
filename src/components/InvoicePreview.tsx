@@ -269,7 +269,26 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
           </div>
           <div className="w-52 text-center">
             <p className="text-[11px] text-slate-600">For {company.name}</p>
-            <div className="mt-9 border-t border-slate-400 pt-1 text-[11px] font-semibold text-slate-800">
+            {/* Room to sign by hand, or the saved stamp + signature images */}
+            <div className="relative h-[16mm]">
+              {company.stampUrl && (
+                <img
+                  src={company.stampUrl}
+                  alt=""
+                  className="absolute left-1 top-[55%] h-[19mm] w-[19mm] -translate-y-1/2 object-contain opacity-90 mix-blend-multiply"
+                />
+              )}
+              {company.signatureUrl && (
+                <img
+                  src={company.signatureUrl}
+                  alt=""
+                  className={`absolute bottom-0.5 h-[13mm] max-w-[40mm] object-contain object-bottom ${
+                    company.stampUrl ? "right-1" : "inset-x-0 mx-auto"
+                  }`}
+                />
+              )}
+            </div>
+            <div className="border-t border-slate-400 pt-1 text-[11px] font-semibold text-slate-800">
               {company.signatoryName || "Authorised Signatory"}
             </div>
           </div>
