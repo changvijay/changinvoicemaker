@@ -88,9 +88,9 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col px-10 pb-6 pt-7 print:px-[13mm] print:pb-[6mm] print:pt-[8mm]">
+      <div className="flex flex-1 flex-col px-10 pb-6 pt-7 print:px-[13mm] print:pb-[5mm] print:pt-[7mm]">
         {/* Header */}
-        <header className="flex items-start justify-between gap-6 border-b border-slate-200 pb-4">
+        <header className="flex items-start justify-between gap-6 border-b border-slate-200 pb-3.5">
           <div className="flex items-start gap-3.5">
             {company.logoUrl && !logoFailed ? (
               <img
@@ -189,8 +189,8 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
               ) : (
                 items.map((item, index) => (
                   <tr key={index} className="border-b border-slate-200 align-top">
-                    <td className="py-2 pl-1 tabular text-slate-400">{String(index + 1).padStart(2, "0")}</td>
-                    <td className="py-2 pr-3">
+                    <td className="py-[7px] pl-1 tabular text-slate-400">{String(index + 1).padStart(2, "0")}</td>
+                    <td className="py-[7px] pr-3">
                       <div className="whitespace-pre-line font-medium leading-snug text-slate-900">{item.description}</div>
                       {item.renewalCycle && item.nextRenewalDate && (
                         <div className="mt-1 text-[10px] font-medium text-indigo-600">
@@ -198,15 +198,15 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
                         </div>
                       )}
                     </td>
-                    {hasHsn && <td className="py-2 pr-2 font-mono text-[11px] text-slate-600">{item.hsnSac}</td>}
-                    <td className="py-2 pr-2 text-right tabular text-slate-700">{item.quantity}</td>
-                    <td className="py-2 pr-2 text-right tabular text-slate-700">{formatAmount(item.unitPrice)}</td>
+                    {hasHsn && <td className="py-[7px] pr-2 font-mono text-[11px] text-slate-600">{item.hsnSac}</td>}
+                    <td className="py-[7px] pr-2 text-right tabular text-slate-700">{item.quantity}</td>
+                    <td className="py-[7px] pr-2 text-right tabular text-slate-700">{formatAmount(item.unitPrice)}</td>
                     {hasDiscount && (
-                      <td className="py-2 pr-2 text-right tabular text-slate-600">
+                      <td className="py-[7px] pr-2 text-right tabular text-slate-600">
                         {item.discountPct ? `${item.discountPct}%` : "—"}
                       </td>
                     )}
-                    <td className="py-2 pr-1 text-right font-semibold tabular text-slate-900">
+                    <td className="py-[7px] pr-1 text-right font-semibold tabular text-slate-900">
                       {formatAmount(lineAmount(item))}
                     </td>
                   </tr>
@@ -217,7 +217,7 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
         </section>
 
         {/* Amount in words + totals */}
-        <section className="mt-4 grid grid-cols-[1fr_16.5rem] items-start gap-8 break-inside-avoid">
+        <section className="mt-3.5 grid grid-cols-[1fr_16.5rem] items-start gap-8 break-inside-avoid">
           <div className="pt-1">
             <Label>Amount in words</Label>
             <p className="mt-1 text-[12px] font-medium italic leading-snug text-slate-800">{amountInWords(totals.grandTotal)}</p>
@@ -243,11 +243,11 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
         </section>
 
         {/* Payment + signature */}
-        <section className="mt-5 grid grid-cols-[1fr_auto] items-end gap-8 rounded-lg border border-slate-200 px-4 py-3.5 break-inside-avoid">
+        <section className="mt-4 grid grid-cols-[1fr_auto] items-end gap-8 rounded-lg border border-slate-200 px-4 py-3 break-inside-avoid">
           <div className="flex gap-5">
             {qr && (
               <div className="shrink-0 text-center">
-                <img src={qr} alt="UPI QR code" className="h-[24mm] w-[24mm]" />
+                <img src={qr} alt="UPI QR code" className="h-[22mm] w-[22mm]" />
                 <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Scan to pay</p>
               </div>
             )}
@@ -269,32 +269,32 @@ const InvoicePreview = ({ data, company }: InvoicePreviewProps) => {
           </div>
           <div className="w-52 text-center">
             <p className="text-[11px] text-slate-600">For {company.name}</p>
-            <div className="mt-10 border-t border-slate-400 pt-1 text-[11px] font-semibold text-slate-800">
+            <div className="mt-9 border-t border-slate-400 pt-1 text-[11px] font-semibold text-slate-800">
               {company.signatoryName || "Authorised Signatory"}
             </div>
           </div>
         </section>
 
         {(data.terms || data.notes) && (
-          <section className="mt-4 grid grid-cols-2 gap-8 break-inside-avoid">
+          <section className="mt-3.5 grid grid-cols-2 gap-8 break-inside-avoid">
             {data.terms && (
               <div className={data.notes ? "" : "col-span-2"}>
                 <Label>Terms &amp; conditions</Label>
-                <p className="mt-1 whitespace-pre-line text-[10.5px] leading-[1.6] text-slate-600">{data.terms}</p>
+                <p className="mt-1 whitespace-pre-line text-[10.5px] leading-[1.55] text-slate-600">{data.terms}</p>
               </div>
             )}
             {data.notes && (
               <div className={data.terms ? "" : "col-span-2"}>
                 <Label>Notes</Label>
-                <p className="mt-1 whitespace-pre-line text-[10.5px] leading-[1.6] text-slate-600">{data.notes}</p>
+                <p className="mt-1 whitespace-pre-line text-[10.5px] leading-[1.55] text-slate-600">{data.notes}</p>
               </div>
             )}
           </section>
         )}
 
         {/* Footer sits at the bottom of the page */}
-        <footer className="mt-auto pt-4 text-center text-[9.5px] leading-relaxed text-slate-500">
-          <div className="border-t border-slate-200 pt-2.5">
+        <footer className="mt-auto pt-3 text-center text-[9.5px] leading-relaxed text-slate-500">
+          <div className="border-t border-slate-200 pt-2">
             <p className="text-[10.5px] font-semibold text-slate-700">Thank you for your business!</p>
             <p>
               {isProforma

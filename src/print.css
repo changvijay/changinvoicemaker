@@ -1,8 +1,9 @@
-/* Print / "Save as PDF": only the invoice sheet, on clean A4 pages. */
-/* Page 1 is full-bleed (the sheet has its own padding, and no room is left for browser headers/footers);
+/* Print / "Save as PDF": only the invoice sheet.
+   No fixed paper size: the sheet stretches to whatever paper is chosen in the print dialog (A4, Letter…),
+   so it always fills the page edge to edge instead of being shrunk with white strips at the sides.
+   Page 1 is full-bleed (the sheet has its own padding, and no room is left for browser headers/footers);
    any further pages of a long invoice get a top and bottom margin so text never touches the paper edge. */
 @page {
-  size: A4 portrait;
   margin: 12mm 0 10mm;
 }
 @page :first {
@@ -23,10 +24,10 @@
   }
 
   .invoice-sheet {
-    width: 210mm !important;
-    max-width: 210mm !important;
-    /* exactly one A4 page tall (taller if the content needs more pages); the footer sits at the bottom */
-    min-height: 296.5mm !important;
+    width: 100% !important;
+    max-width: none !important;
+    /* one full page tall (taller if the content needs more pages), so the footer sits at the bottom */
+    min-height: 100vh !important;
     margin: 0 !important;
     box-shadow: none !important;
   }
