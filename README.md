@@ -83,8 +83,9 @@ Then redeploy. Check it with `https://<your-app>.vercel.app/api/health`.
 
 ## Security
 
-The app opens on a login screen. The username and password come from `APP_USERNAME` and `APP_PASSWORD`
-(in `.env` locally, or Vercel's environment variables); until both are set nobody can log in. Every `/api` route
+The app opens on a login screen. If `APP_USERNAME` and `APP_PASSWORD` are set (in `.env` locally, or Vercel's
+environment variables) they are the login; otherwise the built-in login in `server/auth.mjs` (username `chang`,
+password stored only as a scrypt hash) is used. Every `/api` route
 except `/api/health` needs a valid session, which is a signed, HttpOnly cookie that lasts 30 days. Changing the
 password (or `AUTH_SECRET`) logs out every open session. Repeated wrong passwords lock that IP out for 15 minutes.
 
