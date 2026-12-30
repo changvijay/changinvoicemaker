@@ -8,12 +8,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${BASE}${path}`, {
       ...init,
+      credentials: "include",
       headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     });
   } catch {
     throw new Error("Cannot reach the invoice server. Is `npm run server` running?");
   }
   const body = await response.json().catch(() => ({}));
+  if (response.status === 401 && !path.startsWith("/auth/")) {
+    // Session expired or missing: tell the app to show the login screen.
+    window.dispatchEvent(new Event("auth:logout"));
+  }
   if (!response.ok || body?.success === false) {
     throw new Error(body?.message || `Request failed (${response.status})`);
   }
@@ -26,6 +31,11 @@ const json = (method: string, data?: unknown): RequestInit => ({
 });
 
 export const api = {
+  me: () => request<{ user: { username: string } }>("/auth/me").then((r) => r.user),
+  login: (username: string, password: string) =>
+    request<{ user: { username: string } }>("/auth/login", json("POST", { username, password })).then((r) => r.user),
+  logout: () => request("/auth/logout", json("POST")),
+
   stats: () => request<{ stats: DashboardStats }>("/stats").then((r) => r.stats),
 
   settings: () => request<{ settings: CompanySettings }>("/settings").then((r) => r.settings),

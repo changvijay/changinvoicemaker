@@ -4,12 +4,19 @@ import path from "path";
 import { existsSync } from "fs";
 import { fileURLToPath, pathToFileURL } from "url";
 import { pool, query, withTransaction, migrate } from "./db.mjs";
+import { registerAuthRoutes, requireAuth } from "./auth.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, "..", "dist");
 
 const app = express();
+app.set("trust proxy", true);
 app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+
+// Login: /api/auth/* works without a session; everything else under /api needs one.
+registerAuthRoutes(app);
+app.use("/api", requireAuth);
 
 // Create/upgrade tables once per process before the first API request
 // (on Vercel each function instance runs this on its first request).
@@ -24,7 +31,6 @@ app.use("/api", (_req, res, next) => {
     res.status(503).json({ success: false, message: "Cannot connect to the database. Check the PG* environment variables." });
   });
 });
-app.use(express.json({ limit: "1mb" }));
 
 // ---------- helpers ----------
 

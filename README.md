@@ -63,6 +63,9 @@ In the Vercel project → **Settings → Environment Variables**, add (for Produ
 | `PGUSER` | `avnadmin` |
 | `PGPASSWORD` | your database password |
 | `PGSSLMODE` | `require` |
+| `APP_USERNAME` | the username for the login screen |
+| `APP_PASSWORD` | the password for the login screen |
+| `AUTH_SECRET` | optional: a long random string used to sign login cookies |
 
 Then redeploy. Check it with `https://<your-app>.vercel.app/api/health`.
 
@@ -79,6 +82,11 @@ Then redeploy. Check it with `https://<your-app>.vercel.app/api/health`.
 | `number_sequences` | Last used number per document type and financial year       |
 
 ## Security
+
+The app opens on a login screen. The username and password come from `APP_USERNAME` and `APP_PASSWORD`
+(in `.env` locally, or Vercel's environment variables); until both are set nobody can log in. Every `/api` route
+except `/api/health` needs a valid session, which is a signed, HttpOnly cookie that lasts 30 days. Changing the
+password (or `AUTH_SECRET`) logs out every open session. Repeated wrong passwords lock that IP out for 15 minutes.
 
 `.env` holds your database password and is git-ignored — never commit it. With `PGSSLMODE=require` the connection
 is encrypted; to also verify the server certificate, download the CA certificate from the Aiven console and set

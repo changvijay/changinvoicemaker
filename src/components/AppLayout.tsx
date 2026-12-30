@@ -1,9 +1,10 @@
 import { NavLink, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, FileText, Users, Settings, Plus, CalendarClock } from "lucide-react";
+import { LayoutDashboard, FileText, Users, Settings, Plus, CalendarClock, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -16,6 +17,7 @@ const NAV = [
 const AppLayout = ({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) => {
   const { data: company } = useQuery({ queryKey: ["settings"], queryFn: api.settings });
   const { data: reminders } = useQuery({ queryKey: ["reminders"], queryFn: api.reminders, refetchInterval: 5 * 60_000 });
+  const { user, logout } = useAuth();
   const dueCount = (reminders?.renewals.length || 0) + (reminders?.invoices.length || 0);
 
   return (
@@ -74,6 +76,10 @@ const AppLayout = ({ children, actions }: { children: React.ReactNode; actions?:
                 </Button>
               </>
             )}
+            <Button variant="ghost" size="sm" onClick={logout} title={user ? `Log out ${user}` : "Log out"}>
+              <LogOut className="h-4 w-4" />
+              <span className="sr-only">Log out</span>
+            </Button>
           </div>
         </div>
 

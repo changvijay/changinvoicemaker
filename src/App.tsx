@@ -9,6 +9,8 @@ import Clients from "./pages/Clients";
 import Settings from "./pages/Settings";
 import Renewals from "./pages/Renewals";
 import NotFound from "./pages/NotFound";
+import Login from "./pages/Login";
+import { AuthProvider } from "./lib/auth";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } },
@@ -18,6 +20,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner position="top-right" richColors />
+      <AuthProvider fallback={<Login />}>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
@@ -35,6 +38,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
